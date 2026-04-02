@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Termiz stansiyasi SCADA tizimi</title>
+  <meta name="description" content="Termiz temir yo'l stansiyasi SCADA (HMI) boshqaruv tizimi — Musirov Begali Eshnazar o'g'li">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ============ HEADER ============ -->
+  <header class="scada-header">
+    <div class="header-left">
+      <div class="header-logo">S</div>
+      <div>
+        <div class="header-title">Termiz stansiyasi SCADA tizimi</div>
+        <div class="header-subtitle">Musirov Begali Eshnazar o'g'li</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <div>
+        <div class="header-clock" id="clock">00:00:00</div>
+        <div class="header-date" id="date-display">--.--.----</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============ MAIN SVG CANVAS ============ -->
+  <main class="scada-main">
+    <div class="svg-container">
+      <svg id="scada-svg" viewBox="0 0 1400 460" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <!-- Glow filter for tracks -->
+          <filter id="glow">
+            <feGaussianBlur stdDeviation="2" result="blur"/>
+            <feMerge>
+              <feMergeNode in="blur"/>
+              <feMergeNode in="SourceGraphic"/>
+            </feMerge>
+          </filter>
+          <!-- Platform pattern -->
+          <pattern id="platform-hatch" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(45)">
+            <line x1="0" y1="0" x2="0" y2="6" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+          </pattern>
+        </defs>
+
+        <!-- ===== BACKGROUND ELEMENTS ===== -->
+        <!-- Station area background -->
+        <rect x="380" y="30" width="640" height="395" rx="6" fill="rgba(255,255,255,0.02)" stroke="rgba(255,255,255,0.05)" stroke-width="1" stroke-dasharray="8 4"/>
+        
+        <!-- Station label -->
+        <text x="700" y="25" class="station-label" style="font-size:16px; fill:rgba(24,255,255,0.6); letter-spacing:10px;">ТЕРМИЗ</text>
+
+        <!-- Section labels -->
+        <text x="100" y="445" class="section-label">← Сариасиё томон</text>
+        <text x="1300" y="445" class="section-label">Амузанг томон →</text>
+        <text x="700" y="445" class="section-label">5.1 Темир йўл бекатини масштабли чизмаси</text>
+
+        <!-- ===== PLATFORMS ===== -->
+        <rect class="platform" x="520" y="143" width="280" height="25"/>
+        <text x="660" y="159" style="fill:rgba(255,255,255,0.25); font-size:9px; text-anchor:middle;">ПЛАТФОРМА 1</text>
+        
+        <rect class="platform" x="520" y="213" width="280" height="25"/>
+        <text x="660" y="229" style="fill:rgba(255,255,255,0.25); font-size:9px; text-anchor:middle;">ПЛАТФОРМА 2</text>
+
+        <!-- ===== MAIN TRACKS (Straight through lines) ===== -->
+        <!-- Track I (Main upper through track) -->
+        <line id="track_I_L" class="track-segment free" x1="20" y1="140" x2="400" y2="140" data-track="I_L"/>
+        <line id="track_I_C" class="track-segment free" x1="400" y1="140" x2="1000" y2="140" data-track="I_C"/>
+        <line id="track_I_R" class="track-segment free" x1="1000" y1="140" x2="1380" y2="140" data-track="I_R"/>
+        
+        <!-- Track II (Main lower through track) -->
+        <line id="track_II_L" class="track-segment free" x1="20" y1="180" x2="400" y2="180" data-track="II_L"/>
+        <line id="track_II_C" class="track-segment free" x1="400" y1="180" x2="1000" y2="180" data-track="II_C"/>
+        <line id="track_II_R" class="track-segment free" x1="1000" y1="180" x2="1380" y2="180" data-track="II_R"/>
+
+        <!-- ===== STATION SIDE TRACKS ===== -->
+        <!-- Track 3 -->
+        <line id="track_3_LS" class="track-segment free" x1="300" y1="180" x2="380" y2="210" data-track="3_LS"/>
+        <line id="track_3" class="track-segment free" x1="380" y1="210" x2="1020" y2="210" data-track="3"/>
+        <line id="track_3_RS" class="track-segment free" x1="1020" y1="210" x2="1100" y2="180" data-track="3_RS"/>
+        
+        <!-- Track 4 -->
+        <line id="track_4_LS" class="track-segment free" x1="280" y1="180" x2="380" y2="245" data-track="4_LS"/>
+        <line id="track_4" class="track-segment free" x1="380" y1="245" x2="1020" y2="245" data-track="4"/>
+        <line id="track_4_RS" class="track-segment free" x1="1020" y1="245" x2="1120" y2="180" data-track="4_RS"/>
+        
+        <!-- Track 5 -->
+        <line id="track_5_LS" class="track-segment free" x1="260" y1="180" x2="380" y2="280" data-track="5_LS"/>
+        <line id="track_5" class="track-segment free" x1="380" y1="280" x2="1020" y2="280" data-track="5"/>
+        <line id="track_5_RS" class="track-segment free" x1="1020" y1="280" x2="1140" y2="180" data-track="5_RS"/>
+        
+        <!-- Track 6 -->
+        <line id="track_6_LS" class="track-segment free" x1="240" y1="180" x2="380" y2="315" data-track="6_LS"/>
+        <line id="track_6" class="track-segment free" x1="380" y1="315" x2="1020" y2="315" data-track="6"/>
+        <line id="track_6_RS" class="track-segment free" x1="1020" y1="315" x2="1160" y2="180" data-track="6_RS"/>
+        
+        <!-- Track 7 -->
+        <line id="track_7_LS" class="track-segment free" x1="220" y1="180" x2="380" y2="350" data-track="7_LS"/>
+        <line id="track_7" class="track-segment free" x1="380" y1="350" x2="1020" y2="350" data-track="7"/>
+        <line id="track_7_RS" class="track-segment free" x1="1020" y1="350" x2="1180" y2="180" data-track="7_RS"/>
+
+        <!-- Track 8 (lowest station track) -->
+        <line id="track_8_LS" class="track-segment free" x1="200" y1="180" x2="380" y2="385" data-track="8_LS"/>
+        <line id="track_8" class="track-segment free" x1="380" y1="385" x2="1020" y2="385" data-track="8"/>
+        <line id="track_8_RS" class="track-segment free" x1="1020" y1="385" x2="1200" y2="180" data-track="8_RS"/>
+
+        <!-- ===== CARGO TERMINAL TRACKS (right side) ===== -->
+        <!-- Track 9 (cargo spur) -->
+        <line id="track_9_S" class="track-segment free" x1="1050" y1="210" x2="1130" y2="245" data-track="9_S"/>
+        <line id="track_9" class="track-segment free" x1="1130" y1="245" x2="1350" y2="245" data-track="9"/>
+        
+        <!-- Track 10 (cargo spur) -->
+        <line id="track_10_S" class="track-segment free" x1="1050" y1="245" x2="1130" y2="280" data-track="10_S"/>
+        <line id="track_10" class="track-segment free" x1="1130" y1="280" x2="1350" y2="280" data-track="10"/>
+        
+        <!-- Track 11 (cargo spur) -->
+        <line id="track_11_S" class="track-segment free" x1="1050" y1="280" x2="1130" y2="315" data-track="11_S"/>
+        <line id="track_11" class="track-segment free" x1="1130" y1="315" x2="1350" y2="315" data-track="11"/>
+        
+        <!-- Track 12 (dead end cargo) -->
+        <line id="track_12_S" class="track-segment free" x1="1050" y1="315" x2="1130" y2="350" data-track="12_S"/>
+        <line id="track_12" class="track-segment free" x1="1130" y1="350" x2="1300" y2="350" data-track="12"/>
+        <!-- Dead end marker -->
+        <line x1="1300" y1="343" x2="1300" y2="357" stroke="#ff5252" stroke-width="3"/>
+
+        <!-- ===== SWITCH INDICATORS ===== -->
+        <!-- Left side switches -->
+        <g class="switch-element" id="sw_1" data-switch="1" data-state="normal">
+          <circle class="switch-base" cx="300" cy="180" r="7"/>
+          <line class="switch-handle" x1="293" y1="180" x2="307" y2="180"/>
+          <text x="300" y="170" class="section-label" style="font-size:8px;">С1</text>
+        </g>
+        <g class="switch-element" id="sw_2" data-switch="2" data-state="normal">
+          <circle class="switch-base" cx="280" cy="180" r="7"/>
+          <line class="switch-handle" x1="273" y1="180" x2="287" y2="180"/>
+          <text x="280" y="170" class="section-label" style="font-size:8px;">С2</text>
+        </g>
+        <g class="switch-element" id="sw_3" data-switch="3" data-state="normal">
+          <circle class="switch-base" cx="260" cy="180" r="7"/>
+          <line class="switch-handle" x1="253" y1="180" x2="267" y2="180"/>
+          <text x="260" y="170" class="section-label" style="font-size:8px;">С3</text>
+        </g>
+        <g class="switch-element" id="sw_4" data-switch="4" data-state="normal">
+          <circle class="switch-base" cx="240" cy="180" r="7"/>
+          <line class="switch-handle" x1="233" y1="180" x2="247" y2="180"/>
+          <text x="240" y="170" class="section-label" style="font-size:8px;">С4</text>
+        </g>
+        <g class="switch-element" id="sw_5" data-switch="5" data-state="normal">
+          <circle class="switch-base" cx="220" cy="180" r="7"/>
+          <line class="switch-handle" x1="213" y1="180" x2="227" y2="180"/>
+          <text x="220" y="170" class="section-label" style="font-size:8px;">С5</text>
+        </g>
+        <g class="switch-element" id="sw_6" data-switch="6" data-state="normal">
+          <circle class="switch-base" cx="200" cy="180" r="7"/>
+          <line class="switch-handle" x1="193" y1="180" x2="207" y2="180"/>
+          <text x="200" y="170" class="section-label" style="font-size:8px;">С6</text>
+        </g>
+
+        <!-- Right side switches -->
+        <g class="switch-element" id="sw_7" data-switch="7" data-state="normal">
+          <circle class="switch-base" cx="1100" cy="180" r="7"/>
+          <line class="switch-handle" x1="1093" y1="180" x2="1107" y2="180"/>
+          <text x="1100" y="170" class="section-label" style="font-size:8px;">С7</text>
+        </g>
+        <g class="switch-element" id="sw_8" data-switch="8" data-state="normal">
+          <circle class="switch-base" cx="1120" cy="180" r="7"/>
+          <line class="switch-handle" x1="1113" y1="180" x2="1127" y2="180"/>
+          <text x="1120" y="170" class="section-label" style="font-size:8px;">С8</text>
+        </g>
+        <g class="switch-element" id="sw_9" data-switch="9" data-state="normal">
+          <circle class="switch-base" cx="1140" cy="180" r="7"/>
+          <line class="switch-handle" x1="1133" y1="180" x2="1147" y2="180"/>
+          <text x="1140" y="170" class="section-label" style="font-size:8px;">С9</text>
+        </g>
+        <g class="switch-element" id="sw_10" data-switch="10" data-state="normal">
+          <circle class="switch-base" cx="1160" cy="180" r="7"/>
+          <line class="switch-handle" x1="1153" y1="180" x2="1167" y2="180"/>
+          <text x="1160" y="170" class="section-label" style="font-size:8px;">С10</text>
+        </g>
+        <g class="switch-element" id="sw_11" data-switch="11" data-state="normal">
+          <circle class="switch-base" cx="1180" cy="180" r="7"/>
+          <line class="switch-handle" x1="1173" y1="180" x2="1187" y2="180"/>
+          <text x="1180" y="170" class="section-label" style="font-size:8px;">С11</text>
+        </g>
+        <g class="switch-element" id="sw_12" data-switch="12" data-state="normal">
+          <circle class="switch-base" cx="1200" cy="180" r="7"/>
+          <line class="switch-handle" x1="1193" y1="180" x2="1207" y2="180"/>
+          <text x="1200" y="170" class="section-label" style="font-size:8px;">С12</text>
+        </g>
+
+        <!-- Cargo area switches -->
+        <g class="switch-element" id="sw_13" data-switch="13" data-state="normal">
+          <circle class="switch-base" cx="1050" cy="210" r="6"/>
+          <line class="switch-handle" x1="1044" y1="210" x2="1056" y2="210"/>
+          <text x="1050" y="202" class="section-label" style="font-size:7px;">С13</text>
+        </g>
+        <g class="switch-element" id="sw_14" data-switch="14" data-state="normal">
+          <circle class="switch-base" cx="1050" cy="245" r="6"/>
+          <line class="switch-handle" x1="1044" y1="245" x2="1056" y2="245"/>
+          <text x="1050" y="237" class="section-label" style="font-size:7px;">С14</text>
+        </g>
+        <g class="switch-element" id="sw_15" data-switch="15" data-state="normal">
+          <circle class="switch-base" cx="1050" cy="280" r="6"/>
+          <line class="switch-handle" x1="1044" y1="280" x2="1056" y2="280"/>
+          <text x="1050" y="272" class="section-label" style="font-size:7px;">С15</text>
+        </g>
+        <g class="switch-element" id="sw_16" data-switch="16" data-state="normal">
+          <circle class="switch-base" cx="1050" cy="315" r="6"/>
+          <line class="switch-handle" x1="1044" y1="315" x2="1056" y2="315"/>
+          <text x="1050" y="307" class="section-label" style="font-size:7px;">С16</text>
+        </g>
+
+        <!-- ===== SIGNAL LIGHTS ===== -->
+        <!-- Left entry signals -->
+        <g class="signal-light" id="sig_CH1" data-signal="CH1">
+          <rect class="signal-body" x="154" y="125" width="12" height="28" rx="3"/>
+          <circle class="signal-lamp green" cx="160" cy="133" r="4" data-lamp="top"/>
+          <circle class="signal-lamp off" cx="160" cy="145" r="4" data-lamp="bottom"/>
+          <text x="160" y="120" class="track-label" style="font-size:9px;">Ч1</text>
+        </g>
+        <g class="signal-light" id="sig_CH2" data-signal="CH2">
+          <rect class="signal-body" x="154" y="165" width="12" height="28" rx="3"/>
+          <circle class="signal-lamp green" cx="160" cy="173" r="4" data-lamp="top"/>
+          <circle class="signal-lamp off" cx="160" cy="185" r="4" data-lamp="bottom"/>
+          <text x="160" y="160" class="track-label" style="font-size:9px;">Ч2</text>
+        </g>
+
+        <!-- Left exit signals -->
+        <g class="signal-light" id="sig_NP1" data-signal="NP1">
+          <rect class="signal-body" x="368" y="125" width="12" height="28" rx="3"/>
+          <circle class="signal-lamp green" cx="374" cy="133" r="4" data-lamp="top"/>
+          <circle class="signal-lamp off" cx="374" cy="145" r="4" data-lamp="bottom"/>
+          <text x="374" y="120" class="track-label" style="font-size:9px;">НП1</text>
+        </g>
+        <g class="signal-light" id="sig_NP2" data-signal="NP2">
+          <rect class="signal-body" x="368" y="165" width="12" height="28" rx="3"/>
+          <circle class="signal-lamp green" cx="374" cy="173" r="4" data-lamp="top"/>
+          <circle class="signal-lamp off" cx="374" cy="185" r="4" data-lamp="bottom"/>
+          <text x="374" y="160" class="track-label" style="font-size:9px;">НП2</text>
+        </g>
+
+        <!-- Right entry signals -->
+        <g class="signal-light" id="sig_N1" data-signal="N1">
+          <rect class="signal-body" x="1234" y="125" width="12" height="28" rx="3"/>
+          <circle class="signal-lamp green" cx="1240" cy="133" r="4" data-lamp="top"/>
+          <circle class="signal-lamp off" cx="1240" cy="145" r="4" data-lamp="bottom"/>
+          <text x="1240" y="120" class="track-label" style="font-size:9px;">Н1</text>
+        </g>
+        <g class="signal-light" id="sig_N2" data-signal="N2">
+          <rect class="signal-body" x="1234" y="165" width="12" height="28" rx="3"/>
+          <circle class="signal-lamp green" cx="1240" cy="173" r="4" data-lamp="top"/>
+          <circle class="signal-lamp off" cx="1240" cy="185" r="4" data-lamp="bottom"/>
+          <text x="1240" y="160" class="track-label" style="font-size:9px;">Н2</text>
+        </g>
+
+        <!-- Right exit signals -->
+        <g class="signal-light" id="sig_NP3" data-signal="NP3">
+          <rect class="signal-body" x="1010" y="125" width="12" height="28" rx="3"/>
+          <circle class="signal-lamp green" cx="1016" cy="133" r="4" data-lamp="top"/>
+          <circle class="signal-lamp off" cx="1016" cy="145" r="4" data-lamp="bottom"/>
+          <text x="1016" y="120" class="track-label" style="font-size:9px;">НП3</text>
+        </g>
+        <g class="signal-light" id="sig_NP4" data-signal="NP4">
+          <rect class="signal-body" x="1010" y="165" width="12" height="28" rx="3"/>
+          <circle class="signal-lamp green" cx="1016" cy="173" r="4" data-lamp="top"/>
+          <circle class="signal-lamp off" cx="1016" cy="185" r="4" data-lamp="bottom"/>
+          <text x="1016" y="160" class="track-label" style="font-size:9px;">НП4</text>
+        </g>
+
+        <!-- Station side track exit signals (left side) -->
+        <g class="signal-light" id="sig_M3" data-signal="M3">
+          <rect class="signal-body" x="388" y="197" width="10" height="24" rx="2"/>
+          <circle class="signal-lamp green" cx="393" cy="204" r="3.5" data-lamp="top"/>
+          <circle class="signal-lamp off" cx="393" cy="214" r="3.5" data-lamp="bottom"/>
+          <text x="393" y="194" class="section-label" style="font-size:7px;">М3</text>
+        </g>
+        <g class="signal-light" id="sig_M4" data-signal="M4">
+          <rect class="signal-body" x="388" y="232" width="10" height="24" rx="2"/>
+          <circle class="signal-lamp green" cx="393" cy="239" r="3.5" data-lamp="top"/>
+          <circle class="signal-lamp off" cx="393" cy="249" r="3.5" data-lamp="bottom"/>
+          <text x="393" y="229" class="section-label" style="font-size:7px;">М4</text>
+        </g>
+        <g class="signal-light" id="sig_M5" data-signal="M5">
+          <rect class="signal-body" x="388" y="267" width="10" height="24" rx="2"/>
+          <circle class="signal-lamp green" cx="393" cy="274" r="3.5" data-lamp="top"/>
+          <circle class="signal-lamp off" cx="393" cy="284" r="3.5" data-lamp="bottom"/>
+          <text x="393" y="264" class="section-label" style="font-size:7px;">М5</text>
+        </g>
+        <g class="signal-light" id="sig_M6" data-signal="M6">
+          <rect class="signal-body" x="388" y="302" width="10" height="24" rx="2"/>
+          <circle class="signal-lamp green" cx="393" cy="309" r="3.5" data-lamp="top"/>
+          <circle class="signal-lamp off" cx="393" cy="319" r="3.5" data-lamp="bottom"/>
+          <text x="393" y="299" class="section-label" style="font-size:7px;">М6</text>
+        </g>
+        <g class="signal-light" id="sig_M7" data-signal="M7">
+          <rect class="signal-body" x="388" y="337" width="10" height="24" rx="2"/>
+          <circle class="signal-lamp green" cx="393" cy="344" r="3.5" data-lamp="top"/>
+          <circle class="signal-lamp off" cx="393" cy="354" r="3.5" data-lamp="bottom"/>
+          <text x="393" y="334" class="section-label" style="font-size:7px;">М7</text>
+        </g>
+        <g class="signal-light" id="sig_M8" data-signal="M8">
+          <rect class="signal-body" x="388" y="372" width="10" height="24" rx="2"/>
+          <circle class="signal-lamp green" cx="393" cy="379" r="3.5" data-lamp="top"/>
+          <circle class="signal-lamp off" cx="393" cy="389" r="3.5" data-lamp="bottom"/>
+          <text x="393" y="369" class="section-label" style="font-size:7px;">М8</text>
+        </g>
+
+        <!-- ===== TRACK LABELS ===== -->
+        <text x="700" y="135" class="track-label">I йўл</text>
+        <text x="700" y="175" class="track-label">II йўл</text>
+        <text x="700" y="206" class="track-label">3 йўл</text>
+        <text x="700" y="241" class="track-label">4 йўл</text>
+        <text x="700" y="276" class="track-label">5 йўл</text>
+        <text x="700" y="311" class="track-label">6 йўл</text>
+        <text x="700" y="346" class="track-label">7 йўл</text>
+        <text x="700" y="381" class="track-label">8 йўл</text>
+
+        <!-- Cargo track labels -->
+        <text x="1240" y="241" class="track-label" style="font-size:9px;">9 йўл</text>
+        <text x="1240" y="276" class="track-label" style="font-size:9px;">10 йўл</text>
+        <text x="1240" y="311" class="track-label" style="font-size:9px;">11 йўл</text>
+        <text x="1215" y="346" class="track-label" style="font-size:9px;">12 йўл</text>
+
+        <!-- Cargo terminal label -->
+        <text x="1240" y="225" style="fill:rgba(255,255,255,0.2); font-size:10px; text-anchor:middle; letter-spacing:2px;">ЮК ТЕРМИНАЛИ</text>
+
+        <!-- ===== TRAIN INDICATOR (hidden initially) ===== -->
+        <rect id="train-block" class="train-indicator" x="-100" y="-100" width="30" height="8" rx="2" style="display:none;"/>
+
+        <!-- ===== DISTANCE MARKERS ===== -->
+        <g style="fill:var(--text-muted); font-size:7px; text-anchor:middle;">
+          <text x="20" y="425">0 км</text>
+          <text x="200" y="425">196 м</text>
+          <text x="400" y="425">424 м</text>
+          <text x="700" y="425">698 м</text>
+          <text x="1000" y="425">982 м</text>
+          <text x="1200" y="425">1105 м</text>
+          <text x="1380" y="425">1350 м</text>
+        </g>
+
+      </svg>
+    </div>
+
+    <!-- Tooltip -->
+    <div class="tooltip" id="tooltip"></div>
+  </main>
+
+  <!-- ============ BOTTOM CONTROL PANEL ============ -->
+  <footer class="scada-controls">
+
+    <!-- Control Buttons -->
+    <div class="control-section">
+      <div class="control-section-title">Бошқарув</div>
+      <div class="btn-row">
+        <button class="scada-btn btn-start" id="btn-start" title="Симуляцияни бошлаш">▶ СТАРТ</button>
+        <button class="scada-btn btn-stop" id="btn-stop" title="Симуляцияни тўхтатиш">◼ СТОП</button>
+        <button class="scada-btn btn-reset" id="btn-reset" title="Тизимни сброс қилиш">↺ СБРОС</button>
+      </div>
+      <div class="btn-row">
+        <button class="scada-btn btn-mode active" id="btn-manual" data-mode="manual">ҚЎЛЛАМА</button>
+        <button class="scada-btn btn-mode" id="btn-auto" data-mode="auto">АВТОМАТ</button>
+      </div>
+    </div>
+
+    <!-- Status Indicators -->
+    <div class="control-section">
+      <div class="control-section-title">Тизим ҳолати</div>
+      <div class="status-grid">
+        <div class="status-item">
+          <span class="status-dot on" id="status-system"></span>
+          <span class="status-label">Тизим</span>
+          <span class="status-value" id="status-system-val">ON</span>
+        </div>
+        <div class="status-item">
+          <span class="status-dot on" id="status-conn"></span>
+          <span class="status-label">Уланиш</span>
+          <span class="status-value" id="status-conn-val">АКТИВ</span>
+        </div>
+        <div class="status-item">
+          <span class="status-dot off" id="status-alarm"></span>
+          <span class="status-label">Огоҳлантириш</span>
+          <span class="status-value" id="status-alarm-val">ЙЎҚ</span>
+        </div>
+        <div class="status-item">
+          <span class="status-dot on" id="status-sim"></span>
+          <span class="status-label">Симуляция</span>
+          <span class="status-value" id="status-sim-val">ТАЙЁР</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Route Builder -->
+    <div class="control-section">
+      <div class="control-section-title">Маршрут қуриш</div>
+      <div class="route-builder">
+        <select class="route-select" id="route-start">
+          <option value="">Бошланиш...</option>
+          <option value="CH1">Ч1 (Кириш чап)</option>
+          <option value="CH2">Ч2 (Кириш чап)</option>
+          <option value="N1">Н1 (Кириш ўнг)</option>
+          <option value="N2">Н2 (Кириш ўнг)</option>
+        </select>
+        <span class="route-arrow">→</span>
+        <select class="route-select" id="route-end">
+          <option value="">Тугаш...</option>
+          <option value="I">I йўл</option>
+          <option value="II">II йўл</option>
+          <option value="3">3 йўл</option>
+          <option value="4">4 йўл</option>
+          <option value="5">5 йўл</option>
+          <option value="6">6 йўл</option>
+          <option value="7">7 йўл</option>
+          <option value="8">8 йўл</option>
+        </select>
+        <button class="scada-btn" id="btn-route" style="background:linear-gradient(135deg,#1565c0,#1976d2); border-color:#42a5f5; color:#fff;">МАРШРУТ</button>
+        <button class="scada-btn" id="btn-clear-route">ТОЗАЛАШ</button>
+      </div>
+    </div>
+
+    <!-- Legend -->
+    <div class="control-section">
+      <div class="control-section-title">Белгилар</div>
+      <div class="legend-grid">
+        <div class="legend-item">
+          <div class="legend-color" style="background:var(--color-free);"></div>
+          <span class="legend-text">Бўш</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-color" style="background:var(--color-occupied);"></div>
+          <span class="legend-text">Банд</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-color" style="background:var(--color-route);"></div>
+          <span class="legend-text">Маршрут</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-color" style="background:var(--color-selected);"></div>
+          <span class="legend-text">Танланган</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-color" style="background:var(--color-switch);"></div>
+          <span class="legend-text">Стрелка</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Event Log -->
+    <div class="control-section event-log-section">
+      <div class="control-section-title">Воқеалар журнали</div>
+      <div class="event-log" id="event-log">
+        <!-- Log entries inserted by JS -->
+      </div>
+    </div>
+
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
